@@ -1,0 +1,42 @@
+[2026-11-28 15:39:28] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 15:39:37] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 15:46:43] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 15:47:32] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 15:47:41] ValueError: invalid literal for int() with base 10: 'etbe'
+Message: Не удалось преобразовать 'etbe' в int
+
+[2026-11-28 16:02:42] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 16:12:41] ValueError: invalid literal for int() with base 10: 'abc'
+Message: Не удалось преобразовать 'abc' в int
+
+[2026-11-28 16:13:19] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 16:13:32] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 16:16:40] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 16:24:24] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 16:26:25] ValueError: invalid literal for int() with base 10: 'abc'
+Message: Не удалось преобразовать 'abc' в int
+
+[2026-11-28 16:26:39] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+
+[2026-11-28 16:26:53] ValueError: Bad args
+Message: Ошибка в аргументах командной строки
+

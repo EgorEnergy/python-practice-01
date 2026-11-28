@@ -1,99 +1,63 @@
-class Variant1:
-    def run(self):
-        while True:
-            try:
-                a = float(input("Введите первое число: "))
-            except ValueError:
-                print("Ошибка!")
-                continue
+import argparse
+import sys
+from datetime import datetime
 
-            inputUserData = input("Введите операцию (+, -, *, /, //, %, ^): ").strip()
+def log_error(exc, message):
+    with open("errors.log", "a", encoding="utf-8") as f:
+        f.write(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {type(exc).__name__}: {exc}\n")
+        f.write(f"Message: {message}\n\n") # пояснение к операции ошибки , контекст
 
-            try:
-                b = float(input("Введите второе число: "))
-            except ValueError:
-                print("Ошибка!")
-                continue
-
-            if inputUserData == "+":
-                print(f"Результат: {a + b}")
-
-            elif inputUserData == "-":
-                print(f"Результат: {a - b}")
-
-            elif inputUserData == "*":
-                print(f"Результат: {a * b}")
-
-            elif inputUserData == "/":
-                if b == 0:
-                    print("деление на ноль невозможно!")
-                else:
-                    print(f"Результат: {a / b}")
-
-            elif inputUserData == "//":
-                if b == 0:
-                    print("деление на ноль невозможно!")
-                else:
-                    print(f"Результат: {a // b}")
-
-            elif inputUserData == "%":
-                if b == 0:
-                    print("деление на ноль невозможно!")
-                else:
-                    print(f"Результат: {a % b}")
-
-            elif inputUserData == "^":
-                # Пользователь вводит ^, а Python использует **
-                print(f"Результат: {a ** b}")
-
-            else:
-                print("неизвестная операция!")
-
-            againData = input("\nПосчитать ещё (да/нет): ").strip().lower()
-            if againData != "да":
-                break
+def is_prime(n):
+    if n < 2:
+        return False
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            return False
+    return True
 
 
-class Variant2:
-    def run(self):
-        while True:
-            print("\nВыберите конвертер:")
-            print("1 - Градус Цельсия -> Градус Фаренгейта")
-            print("2 - Километры -> Мили")
-            print("3 - Килограммы -> Фунты")
-            print("4 - Метры -> Футы")
-            print("0 - Назад")
+def is_even(n):
+    return n % 2 == 0
 
-            choiceUserVar2 = input("выбор: ").strip()
 
-            if choiceUserVar2 == "0":
-                break
+def is_square(n):
+    if n < 0:
+        return False
+    r = int(n ** 0.5)
+    return r * r == n
 
-            if choiceUserVar2 not in ("1", "2", "3", "4"): # Проверка корректного номера
-                print("неизвестный номер преобразования")
-                continue
+def run_cli(): # команд режим, когда польз передал аргументы в ком стр
+    parser = argparse.ArgumentParser(description="Анализ числа Вар 3") # создаем парсер, description текст покажется при --htlp
+    parser.add_argument("number", help="целое число") # позиционный аргумент
+    parser.add_argument("--prime", action="store_true", help="простое ли") # флаг
+    parser.add_argument("--even", action="store_true", help="чётное ли")
+    parser.add_argument("--square", action="store_true", help="полный квадрат ли")
 
-            try:
-                value = float(input("Введите значение: "))
-            except ValueError:
-                print("нужно ввести число!")
-                continue
+    try: # ошибки в самих аргументахнет числа, неизвестный флаг
+        args = parser.parse_args()
+    except SystemExit as e:
+        if e.code != 0:
+            log_error(ValueError("Bad args"), "Ошибка в аргументах командной строки")
+        return
 
-            if choiceUserVar2 == "1": # Выполняем конвертацию
-                result = value * 9 / 5 + 32
-                print(f"{value} C = {result:.2f} F")
+    try: # пользователь мог ввести "abc" или "1.5" вместо целого
+        number = int(args.number)
+    except ValueError as exc:
+        log_error(exc, f"Не удалось преобразовать '{args.number}' в int")
+        print(f"Ошибка '{args.number}' не целое число")
+        return
 
-            elif choiceUserVar2 == "2":
-                result = value * 0.621371
-                print(f"{value} км = {result:.2f} миль")
+    # Если ни один флаг не указан - показываем все три проверки
+    do_all = not (args.prime or args.even or args.square)
 
-            elif choiceUserVar2 == "3":
-                result = value * 2.20462
-                print(f"{value} кг = {result:.2f} фунтов")
+    print(f"Число ввода: {number}")
+    if args.prime or do_all:
+        print(f"Prime: {'yes' if is_prime(number) else 'no'}")
+    if args.even or do_all:
+        print(f"Even: {'yes' if is_even(number) else 'no'}")
+    if args.square or do_all:
+        print(f"Square: {'yes' if is_square(number) else 'no'}")
 
-            elif choiceUserVar2 == "4":
-                result = value * 3.28084
-                print(f"{value} м = {result:.2f} футов")
 
 class Variant3: # With GitHub use
     def run(self):
@@ -148,125 +112,40 @@ class Variant3: # With GitHub use
             print(f"Количество цифр {digitsData}")
 
             # Проверка на полный квадрат
-            #  Полный квадрат — это число, которое получается при умножении целого числа на само себя (например, 49 = 7*7)
+            #  Полный квадрат - это число, которое получается при умножении целого числа на само себя (например, 49 = 7*7)
             if num >= 0:  # Отрицательные числа не могут быть полными квадратами
                 # Извлекаем корень (возводим в степень 0.5) и отбрасываем дробную часть через int()
                 root = int(num ** 0.5)
-                # Если корень умноженный сам на себя дает исходное число — значит это полный квадрат
+                # Если корень умноженный сам на себя дает исходное число значит это полный квадрат
                 if root * root == num:
-                    print("Полный квадрат: да")
+                    print("Полный квадрат ++++")
                 else:
-                    print("Полный квадрат: нет")
+                    print("Полный квадрат ----")
             else:
-                print("Полный квадрат: нет (число отрицательное)")
+                print("Полный квадрат нет (число отрицательное)")
 
-            again = input("Проверить ещё одно число? (да/нет): ").strip().lower()
-            if again != "да":
-                print("Работа программы завершена.")
-                break  # Выходим из цикла
-
-
-class Variant4:
-    def run(self):
-        print("\nКАЛЬКУЛЯТОР СТОИМОСТИ ПОКУПКИ ")
-
-        listData = [] # список для хранения позиций
-
-        while True: # добавления товаров
-            name = input("\nНазвание товара: ").strip()
-            if name == "":
-                print("название не может быть пустым")
-                continue
-
-            try:
-                price = float(input("Цена товара: "))
-                if price <= 0:
-                    print("цена должна быть больше 0")
-                    continue
-            except ValueError:
-                print("нужно ввести число!")
-                continue
-
-            try:
-                quantity = int(input("Количество: "))
-                if quantity <= 0:
-                    print("количество должно быть больше 0.")
-                    continue
-            except ValueError:
-                print("нужно ввести целое число!")
-                continue
-
-            position_total = price * quantity # Стоимость позиции
-
-            listData.append({ # Сохраняем в корзину
-                "name": name,
-                "price": price,
-                "quantity": quantity,
-                "total": position_total
-            })
-
-            more = input("Добавить ещё товар (да/нет): ").strip().lower()
-            if more != "да":
+            again = (input("Проверить ещё одно число yes/no ")
+                    .strip().lower())
+            if again != "yes":
+                print("vse)")
                 break
-
-        total_sum = 0 # Считаем общую сумму
-        for item in listData:
-            total_sum += item["total"]
-
-        # Определяем скидку
-        if total_sum >= 15000:
-            discount_percent = 15
-        elif total_sum >= 10000:
-            discount_percent = 10
-        elif total_sum >= 5000:
-            discount_percent = 5
-        else:
-            discount_percent = 0
-
-        # Скидка в рублях и итог
-        discountRub = total_sum * discount_percent / 100
-        finalPrice = total_sum - discountRub
-
-        # Вывод чека
-        print("\nЧЕК")
-        for item in listData:
-            print(item['name'], item['price'], "x", item['quantity'], "=", item['total'])
-        print("Исходная стоимость:", total_sum)
-        print("Скидка:", discount_percent, "%")
-        print("Скидка в рублях:", discountRub)
-        print("Итоговая цена:", finalPrice)
-
-
 
 class Main:
     def run(self):
+        if len(sys.argv) > 1: # там есть что-то кроме имени файла
+            run_cli()
+            return
         while True:
-            print("1 - Вариант 1. Консольный калькулятор")
-            print("2 - Вариант 2. Конвертер единиц")
             print("3 - Вариант 3. Проверка числа")
-            print("4 - Вариант 4. Стоимость покупки")
             print("0 - Выход")
-
             choiceMain = input("Выбери вариант: ").strip()
 
             if choiceMain == "0":
                 print("Выход из программы.")
                 break
-
-            elif choiceMain == "1":
-                Variant1().run()
-
-            elif choiceMain == "2":
-                Variant2().run()
-
             elif choiceMain == "3":
                 Variant3().run()
 
-            elif choiceMain == "4":
-                Variant4().run()
-
             else:
                 print("Нет такого варианта")
-
-
 Main().run()
